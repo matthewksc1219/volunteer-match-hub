@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>義工配對站 VolunteerMatch Hub</title>
+<meta name="description" content="本機優先義工配對平台：崗位發布、義工報名、技能地區時間配對、點名、時數證明與報表。資料只存裝置。">
+<meta name="theme-color" content="#0e6b5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f4f7f5;--surface:#fff;--muted:#e8f0ec;--text:#17302a;--sub:#52665f;--accent:#0e6b5c;--accent2:#e8873a;--border:#cfe0d8;--danger:#b3261e;--ok:#137333;--radius:18px;--fs:17px}
+*{box-sizing:border-box}html{font-size:var(--fs)}body{margin:0;font-family:"Noto Sans TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+body.big{--fs:20px}body.xbig{--fs:23px}
+body.contrast{--bg:#000;--surface:#111;--muted:#222;--text:#fff;--sub:#eee;--accent:#ffd600;--accent2:#ff9100;--border:#fff}
+body.reduce-motion *{transition:none!important;animation:none!important}
+a{color:var(--accent)}button,input,select,textarea{font:inherit}
+:focus-visible{outline:4px solid var(--accent2);outline-offset:2px}
+header{background:linear-gradient(135deg,#0e6b5c,#12836f);color:#fff;padding:28px 20px}
+body.contrast header{background:#000;border-bottom:3px solid #fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header .wrap{padding:0}
+h1{margin:0 0 6px;font-size:2rem;line-height:1.25}.tagline{margin:0;opacity:.94;max-width:44em}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.toolbar select,.toolbar button{min-height:48px;border-radius:999px;border:2px solid rgba(255,255,255,.7);padding:8px 16px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;width:auto}
+.toolbar label{margin:0}
+.toolbar select option{color:#17302a}
+nav{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav button{white-space:nowrap;min-height:52px;padding:10px 18px;border-radius:999px;border:2px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:700}
+nav button[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.contrast nav button[aria-current="page"]{color:#000}
+main{padding:28px 0 64px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin:0 0 22px;box-shadow:0 2px 10px rgba(20,60,50,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.grid>.card{margin:0}
+h2{margin:0 0 14px;font-size:1.45rem;line-height:1.35}h3{margin:0 0 8px;font-size:1.15rem}
+.sub{color:var(--sub)}.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 20px;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+body.contrast .btn{color:#000}
+.btn.secondary{background:var(--surface);color:var(--accent)}
+.btn.warn{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],input[type=password],input[type=url],select,textarea{width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+textarea{min-height:96px}
+.checks{display:flex;flex-wrap:wrap;gap:10px}.checks label{display:flex;gap:8px;align-items:center;margin:0;padding:10px 14px;border:2px solid var(--border);border-radius:999px;cursor:pointer;font-weight:600}
+.checks input{width:22px;height:22px;accent-color:var(--accent)}
+.badge{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--muted);color:var(--text);font-size:.85rem;font-weight:700;margin:2px 4px 2px 0}
+.badge.demo{background:#fff3e0;color:#7a3c00}body.contrast .badge.demo{background:#333;color:#ffd600}
+.score{font-size:1.6rem;font-weight:800;color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);vertical-align:top}
+.banner{border:2px solid var(--accent2);background:var(--surface);border-radius:var(--radius);padding:18px 22px;margin:0 0 22px}
+.notice{border-left:6px solid var(--accent);background:var(--muted);padding:14px 18px;border-radius:12px;margin:14px 0}
+.err{color:var(--danger);font-weight:700}.ok{color:var(--ok);font-weight:700}
+.cert{border:4px double var(--accent);border-radius:8px;padding:36px;text-align:center;background:#fff;color:#17302a}
+.cert h2{font-size:1.9rem}.cert .name{font-size:1.7rem;font-weight:800}
+footer{padding:28px 0 44px;color:var(--sub)}
+dialog{border:2px solid var(--border);border-radius:var(--radius);padding:26px;max-width:min(640px,92vw);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;color:#000;padding:12px}
+@media(max-width:640px){h1{font-size:1.6rem}.card{padding:20px}main{padding-top:20px}}
+@media print{header,nav,footer,.no-print{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">跳到主要內容</a>
+<header>
+  <div class="wrap">
+    <h1 id="appTitle">🤝 義工配對站</h1>
+    <p class="tagline" data-i18n="tagline">機構發布崗位、義工報名、按技能／地區／時間配對、點名、時數證明同報表，一站搞掂。資料只存喺呢部裝置，零上傳。</p>
+    <div class="toolbar" role="group" aria-label="settings">
+      <label class="sr" for="langSel" data-i18n="language">語言</label>
+      <select id="langSel" aria-label="Language">
+        <option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option>
+      </select>
+      <button id="modeBtn" type="button"></button>
+      <button id="readBtn" type="button" data-i18n="readAloud">🔊 朗讀本頁</button>
+      <span id="roleBadge" class="badge" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+<nav aria-label="main"><div class="wrap" id="nav"></div></nav>
+<main id="main" class="wrap" tabindex="-1">
+  <div id="updateBanner"></div>
+  <div id="view" aria-live="polite"></div>
+</main>
+<footer class="wrap"><p class="small" data-i18n="footer">本機優先・零遙測・義工資料只存裝置。示範資料已標明；正式使用前請先備份匯出。版本 v1.0.1</p></footer>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script>
+"use strict";
+const VERSION="1.0.1";
+const LS={state:"vmh_state_v1",settings:"vmh_settings_v1",agents:"vmh_agents_v1",pin:"vmh_pin_hash_v1",dismiss:"vmh_update_dismissed"};
+const DISTRICTS=["中西區","灣仔","東區","南區","油尖旺","深水埗","九龍城","黃大仙","觀塘","葵青","荃灣","屯門","元朗","北區","大埔","沙田","西貢","離島","網上／遙距"];
+const REGIONS={"港島":["中西區","灣仔","東區","南區"],"九龍":["油尖旺","深水埗","九龍城","黃大仙","觀塘"],"新界西":["葵青","荃灣","屯門","元朗","離島"],"新界東":["北區","大埔","沙田","西貢"]};
+const SKILLS=["陪伴探訪","功課輔導","活動帶領","攝影剪片","設計文案","翻譯","駕駛接送","醫護支援","資訊科技","煮食派飯","維修搬運","音樂表演"];
+const AVAIL=["平日上午","平日下午","平日晚上","週末上午","週末下午","週末晚上"];
+const PROVIDERS=[
+ {id:"ollama",name:"Ollama（本地）",kind:"local",endpoint:"http://localhost:11434/v1/chat/completions",note:"完全本機，唔上傳；要先安裝 Ollama 並下載模型"},
+ {id:"lmstudio",name:"LM Studio（本地）",kind:"local",endpoint:"http://localhost:1234/v1/chat/completions",note:"完全本機，唔上傳；要先開 LM Studio 本地伺服器"},
+ {id:"jan",name:"Jan（本地）",kind:"local",endpoint:"http://localhost:1337/v1/chat/completions",note:"完全本機，唔上傳"},
+ {id:"gpt4all",name:"GPT4All（本地）",kind:"local",endpoint:"http://localhost:4891/v1/chat/completions",note:"完全本機，唔上傳"},
+ {id:"llamacpp",name:"llama.cpp（本地）",kind:"local",endpoint:"http://localhost:8080/v1/chat/completions",note:"完全本機，唔上傳"},
+ {id:"groq",name:"Groq（雲端免費額度）",kind:"free",endpoint:"https://api.groq.com/openai/v1/chat/completions",note:"免費額度優先、唔綁卡；額度以官方為準"},
+ {id:"openrouter",name:"OpenRouter（雲端免費模型）",kind:"free",endpoint:"https://openrouter.ai/api/v1/chat/completions",note:"有免費模型；額度以官方為準"},
+ {id:"cloudflare",name:"Cloudflare Workers AI（雲端免費額度）",kind:"free",endpoint:"",note:"要填自己帳戶 endpoint；免費額度以官方為準"},
+ {id:"openai",name:"OpenAI（雲端付費）",kind:"paid",endpoint:"https://api.openai.com/v1/chat/completions",note:"付費，費用自付"},
+ {id:"custom",name:"自訂 OpenAI 相容 endpoint",kind:"custom",endpoint:"",note:"自行核實私隱同收費"}
+];
+const I18N={
+"zh-Hant":{skip:"跳到主要內容",tagline:"機構發布崗位、義工報名、按技能／地區／時間配對、點名、時數證明同報表，一站搞掂。資料只存喺呢部裝置，零上傳。",language:"語言",readAloud:"🔊 朗讀本頁",footer:"本機優先・零遙測・義工資料只存裝置。示範資料已標明；正式使用前請先備份匯出。版本 v1.0.1",simple:"一般模式",advanced:"進階模式",role:"身份",volunteer:"義工",coordinator:"統籌",admin:"管理員",home:"崗位",match:"配對建議",volunteers:"義工名冊",checkin:"活動點名",hours:"時數與證明",reports:"報表",settings:"設定與 AI",welcome:"今日想點幫手？",welcomeSub:"揀一個崗位報名，或者睇配對建議搵最啱你嘅服務。",statOpps:"開放崗位",statVols:"義工",statSignups:"報名",statHours:"累計時數",search:"搜尋崗位／機構／技能",allDistricts:"全部地區",postOpp:"＋ 發布崗位（本機）",demo:"示範",slots:"名額",signed:"已報名",full:"已滿",signup:"我要報名",chooseVol:"先揀義工",needVol:"請先喺「義工名冊」加入義工，或者用下面快速登記。",quickReg:"快速登記做義工",name:"姓名",phone:"電話（只存裝置）",email:"電郵（可選）",district:"地區",skills:"技能",avail:"可服務時間",save:"儲存",cancel:"取消",delete:"刪除",edit:"編輯",title:"崗位名稱",org:"機構名稱",date:"日期",start:"開始",end:"結束",desc:"簡介",category:"類別",matchTitle:"配對建議（本機規則）",matchSub:"按技能 50 分、地區 25 分、時間 25 分計分，逐項講明原因。唔使 AI、唔上傳。",matchFor:"為邊位義工配對？",score:"配對分",whySkill:"技能啱",whyDistrict:"同區",whyRegion:"同區份（鄰近）",whyTime:"時間啱",noMatch:"暫時未有崗位。",volTitle:"義工名冊",addVol:"＋ 加入義工",checkinTitle:"活動點名",checkinSub:"揀活動，逐位剔到場；到場自動按崗位時段記時數。",present:"到場",absent:"未到",markPresent:"剔到場",undo:"取消到場",hoursTitle:"時數紀錄與證明",totalHours:"總時數",genCert:"生成時數證明",print:"列印／儲存 PDF",certTitle:"義工服務時數證明",certBody:"茲證明以下義工參與本機構義工服務，累計時數如下：",certNote:"此證明由本機程式生成，核實碼只作本機對照，並非政府或第三方認證。",addHours:"＋ 手動加時數",reportsTitle:"報表中心",dlCsv:"下載 CSV",exportJson:"匯出備份 JSON（不含 Key／PIN）",importJson:"匯入備份 JSON",settingsTitle:"設定、權限與 AI Agent",access:"無障礙",fontSize:"字體大小",normal:"標準",big:"大",xbig:"特大",contrast:"高對比",reduceMotion:"減少動畫",pinTitle:"統籌／管理員 PIN 鎖",pinSub:"設定後，轉做統籌或管理員要入 PIN。PIN 只存雜湊，匯出唔會帶走。唔好用銀行密碼。",setPin:"設定 PIN",removePin:"移除 PIN",enterPin:"請輸入 PIN",wrongPin:"PIN 唔啱",aiTitle:"AI Agent（最多 5 個，自帶 Key）",aiSub:"本地優先、免費優先。Key 只存呢部裝置，匯出剔除。冇 Key 都用到全部本機功能。送出前會俾你預覽匿名彙總（冇姓名電話），確認先送，費用自付。",aiSuggest:"AI／本機建議",localSuggest:"本機建議（唔使 Key）",previewSend:"預覽並確認送出",endpoint:"Endpoint",model:"模型名稱",apiKey:"API Key（只存裝置）",testConn:"測試連線",provider:"供應商",checkUpdate:"檢查新版本",updateAvail:"有新版本可用",updateLater:"遲啲先",updateNow:"重新載入更新",upToDate:"已係最新版本（或未能連線檢查）",saved:"已儲存",confirmDel:"確定刪除？此操作不可還原。",empty:"暫時冇資料。",privacyNote:"私隱：所有資料只存 localStorage，程式唔會自動上傳。匯出檔含義工聯絡資料，請小心保管。",roleNote:"權限：義工只可報名同睇時數；統籌可發布崗位、點名、報表；管理員可改設定同刪資料。呢個係本機介面權限，唔係伺服器保安，裝置本身要上鎖。"},
+"zh-Hans":{skip:"跳到主要内容",tagline:"机构发布岗位、义工报名、按技能／地区／时间配对、点名、时数证明和报表，一站搞定。资料只存在这部装置，零上传。",language:"语言",readAloud:"🔊 朗读本页",footer:"本机优先・零遥测・义工资料只存装置。示范资料已标明；正式使用前请先备份导出。版本 v1.0.1",simple:"一般模式",advanced:"进阶模式",role:"身份",volunteer:"义工",coordinator:"统筹",admin:"管理员",home:"岗位",match:"配对建议",volunteers:"义工名册",checkin:"活动点名",hours:"时数与证明",reports:"报表",settings:"设定与 AI",welcome:"今天想怎样帮忙？",welcomeSub:"选一个岗位报名，或者看配对建议找最适合你的服务。",statOpps:"开放岗位",statVols:"义工",statSignups:"报名",statHours:"累计时数",search:"搜寻岗位／机构／技能",allDistricts:"全部地区",postOpp:"＋ 发布岗位（本机）",demo:"示范",slots:"名额",signed:"已报名",full:"已满",signup:"我要报名",chooseVol:"先选义工",needVol:"请先在「义工名册」加入义工，或用下面快速登记。",quickReg:"快速登记做义工",name:"姓名",phone:"电话（只存装置）",email:"电邮（可选）",district:"地区",skills:"技能",avail:"可服务时间",save:"储存",cancel:"取消",delete:"删除",edit:"编辑",title:"岗位名称",org:"机构名称",date:"日期",start:"开始",end:"结束",desc:"简介",category:"类别",matchTitle:"配对建议（本机规则）",matchSub:"按技能 50 分、地区 25 分、时间 25 分计分，逐项说明原因。不用 AI、不上传。",matchFor:"为哪位义工配对？",score:"配对分",whySkill:"技能合适",whyDistrict:"同区",whyRegion:"同区域（邻近）",whyTime:"时间合适",noMatch:"暂时未有岗位。",volTitle:"义工名册",addVol:"＋ 加入义工",checkinTitle:"活动点名",checkinSub:"选活动，逐位勾选到场；到场自动按岗位时段记时数。",present:"到场",absent:"未到",markPresent:"勾选到场",undo:"取消到场",hoursTitle:"时数纪录与证明",totalHours:"总时数",genCert:"生成时数证明",print:"列印／储存 PDF",certTitle:"义工服务时数证明",certBody:"兹证明以下义工参与本机构义工服务，累计时数如下：",certNote:"此证明由本机程式生成，核实码只作本机对照，并非政府或第三方认证。",addHours:"＋ 手动加时数",reportsTitle:"报表中心",dlCsv:"下载 CSV",exportJson:"导出备份 JSON（不含 Key／PIN）",importJson:"导入备份 JSON",settingsTitle:"设定、权限与 AI Agent",access:"无障碍",fontSize:"字体大小",normal:"标准",big:"大",xbig:"特大",contrast:"高对比",reduceMotion:"减少动画",pinTitle:"统筹／管理员 PIN 锁",pinSub:"设定后，转做统筹或管理员要输入 PIN。PIN 只存杂凑，导出不会带走。不要用银行密码。",setPin:"设定 PIN",removePin:"移除 PIN",enterPin:"请输入 PIN",wrongPin:"PIN 不正确",aiTitle:"AI Agent（最多 5 个，自带 Key）",aiSub:"本地优先、免费优先。Key 只存这部装置，导出剔除。没有 Key 也能用全部本机功能。送出前会预览匿名汇总（没有姓名电话），确认才送，费用自付。",aiSuggest:"AI／本机建议",localSuggest:"本机建议（不用 Key）",previewSend:"预览并确认送出",endpoint:"Endpoint",model:"模型名称",apiKey:"API Key（只存装置）",testConn:"测试连线",provider:"供应商",checkUpdate:"检查新版本",updateAvail:"有新版本可用",updateLater:"稍后再说",updateNow:"重新载入更新",upToDate:"已是最新版本（或未能连线检查）",saved:"已储存",confirmDel:"确定删除？此操作不可还原。",empty:"暂时没有资料。",privacyNote:"私隐：所有资料只存 localStorage，程式不会自动上传。导出档含义工联络资料，请小心保管。",roleNote:"权限：义工只可报名和看时数；统筹可发布岗位、点名、报表；管理员可改设定和删资料。这是本机介面权限，不是伺服器保安，装置本身要上锁。"},
+"en":{skip:"Skip to main content",tagline:"Post roles, sign up volunteers, match by skills / district / time, take attendance, issue hour certificates and reports — all on this device, zero upload.",language:"Language",readAloud:"🔊 Read this page",footer:"Local-first, zero telemetry, volunteer data stays on device. Demo data is labelled. Back up before real use. Version v1.0.1",simple:"Simple mode",advanced:"Advanced mode",role:"Role",volunteer:"Volunteer",coordinator:"Coordinator",admin:"Admin",home:"Roles",match:"Matching",volunteers:"Volunteers",checkin:"Check-in",hours:"Hours & Certificate",reports:"Reports",settings:"Settings & AI",welcome:"How would you like to help today?",welcomeSub:"Pick a role to join, or see matching suggestions tailored to you.",statOpps:"Open roles",statVols:"Volunteers",statSignups:"Sign-ups",statHours:"Total hours",search:"Search role / organisation / skill",allDistricts:"All districts",postOpp:"＋ Post a role (local)",demo:"Demo",slots:"places",signed:"signed up",full:"Full",signup:"Sign me up",chooseVol:"Choose a volunteer first",needVol:"Add a volunteer in the roster first, or quick-register below.",quickReg:"Quick volunteer registration",name:"Name",phone:"Phone (device only)",email:"Email (optional)",district:"District",skills:"Skills",avail:"Availability",save:"Save",cancel:"Cancel",delete:"Delete",edit:"Edit",title:"Role title",org:"Organisation",date:"Date",start:"Start",end:"End",desc:"Description",category:"Category",matchTitle:"Matching suggestions (local rules)",matchSub:"Scored by skills 50, district 25, time 25, with reasons shown. No AI needed, nothing uploaded.",matchFor:"Match for which volunteer?",score:"Match score",whySkill:"Skills fit",whyDistrict:"Same district",whyRegion:"Same region (nearby)",whyTime:"Time fits",noMatch:"No roles yet.",volTitle:"Volunteer roster",addVol:"＋ Add volunteer",checkinTitle:"Activity check-in",checkinSub:"Pick an activity and mark attendance; hours are recorded from the role times.",present:"Present",absent:"Absent",markPresent:"Mark present",undo:"Undo",hoursTitle:"Hours & certificate",totalHours:"Total hours",genCert:"Generate certificate",print:"Print / Save PDF",certTitle:"Volunteer Service Hours Certificate",certBody:"This certifies that the following volunteer served with our organisation for a total of:",certNote:"Generated locally by this app. The check code is for local reference only, not a government or third-party certification.",addHours:"＋ Add hours manually",reportsTitle:"Report centre",dlCsv:"Download CSV",exportJson:"Export backup JSON (no keys / PIN)",importJson:"Import backup JSON",settingsTitle:"Settings, permissions & AI agents",access:"Accessibility",fontSize:"Font size",normal:"Standard",big:"Large",xbig:"Extra large",contrast:"High contrast",reduceMotion:"Reduce motion",pinTitle:"Coordinator / Admin PIN lock",pinSub:"Once set, switching to coordinator or admin requires the PIN. Only a hash is stored and it is never exported. Do not reuse a bank password.",setPin:"Set PIN",removePin:"Remove PIN",enterPin:"Enter PIN",wrongPin:"Wrong PIN",aiTitle:"AI agents (max 5, bring your own key)",aiSub:"Local first, free first. Keys stay on this device and are excluded from exports. Everything local works without a key. You preview an anonymised summary (no names/phones) before anything is sent; costs are yours.",aiSuggest:"AI / local suggestions",localSuggest:"Local suggestions (no key)",previewSend:"Preview & confirm send",endpoint:"Endpoint",model:"Model name",apiKey:"API key (device only)",testConn:"Test connection",provider:"Provider",checkUpdate:"Check for updates",updateAvail:"A new version is available",updateLater:"Later",updateNow:"Reload to update",upToDate:"Up to date (or could not check online)",saved:"Saved",confirmDel:"Delete for sure? This cannot be undone.",empty:"No data yet.",privacyNote:"Privacy: all data is in localStorage only; the app never uploads automatically. Export files contain volunteer contact details — keep them safe.",roleNote:"Permissions: volunteers sign up and view hours; coordinators post roles, check in and report; admins change settings and delete data. This is on-device UI permission, not server security — lock the device itself."}
+};
+let settings=load(LS.settings,{lang:"zh-Hant",mode:"simple",role:"volunteer",font:"normal",contrast:false,reduceMotion:false});
+let state=load(LS.state,null);
+let agents=load(LS.agents,[]);
+let view="home",matchVolId="",checkinOppId="",certVolId="",filterQ="",filterDistrict="";
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function t(k){return (I18N[settings.lang]&&I18N[settings.lang][k])||I18N["zh-Hant"][k]||k}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function seed(){
+  const d=new Date();const iso=n=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+  return {opps:[
+    {id:"demo1",demo:true,title:"長者陪伴探訪",org:"示範社區中心",district:"沙田",skills:["陪伴探訪"],avail:["週末上午"],date:iso(3),start:"10:00",end:"12:00",slots:8,category:"長者服務",desc:"陪長者傾偈、散步，統籌會先簡介。"},
+    {id:"demo2",demo:true,title:"小學生功課輔導",org:"示範學習中心",district:"觀塘",skills:["功課輔導"],avail:["平日下午"],date:iso(2),start:"16:00",end:"18:00",slots:6,category:"教育",desc:"協助小學生做功課同閱讀。"},
+    {id:"demo3",demo:true,title:"活動攝影及剪片",org:"示範青年團體",district:"油尖旺",skills:["攝影剪片","設計文案"],avail:["週末下午"],date:iso(5),start:"14:00",end:"17:00",slots:3,category:"媒體",desc:"影活動相，剪一條一分鐘精華。"},
+    {id:"demo4",demo:true,title:"食物銀行派飯",org:"示範慈善機構",district:"深水埗",skills:["煮食派飯","維修搬運"],avail:["平日上午","週末上午"],date:iso(1),start:"09:00",end:"12:00",slots:12,category:"社區",desc:"包裝同派發食物包。"}
+  ],vols:[
+    {id:"v-demo1",demo:true,name:"示範義工阿玲",phone:"",email:"",district:"沙田",skills:["陪伴探訪","音樂表演"],avail:["週末上午"]},
+    {id:"v-demo2",demo:true,name:"示範義工阿強",phone:"",email:"",district:"觀塘",skills:["功課輔導","資訊科技"],avail:["平日下午","平日晚上"]}
+  ],signups:[{id:uid(),oppId:"demo1",volId:"v-demo1",status:"confirmed"}],attendance:[],hours:[]};
+}
+if(!state){state=seed();save(LS.state,state)}
+function persist(){save(LS.state,state)}
+function isStaff(){return settings.role==="coordinator"||settings.role==="admin"}
+function isAdmin(){return settings.role==="admin"}
+function oppSignups(id){return state.signups.filter(s=>s.oppId===id)}
+function volHours(vid){let h=0;state.attendance.filter(a=>a.volId===vid).forEach(a=>h+=Number(a.hours||0));state.hours.filter(x=>x.volId===vid).forEach(x=>h+=Number(x.hours||0));return Math.round(h*10)/10}
+function totalHours(){return Math.round(state.vols.reduce((a,v)=>a+volHours(v.id),0)*10)/10}
+function regionOf(d){for(const r in REGIONS)if(REGIONS[r].includes(d))return r;return ""}
+function matchScore(vol,opp){
+  let score=0;const reasons=[];
+  const overlap=(opp.skills||[]).filter(s=>(vol.skills||[]).includes(s));
+  if(opp.skills&&opp.skills.length){const p=Math.round(50*overlap.length/opp.skills.length);score+=p;if(overlap.length)reasons.push(t("whySkill")+"："+overlap.join("、")+" +"+p)}
+  else{score+=25;reasons.push(t("whySkill")+" +25")}
+  if(vol.district===opp.district){score+=25;reasons.push(t("whyDistrict")+" +25")}
+  else if(opp.district==="網上／遙距"){score+=20;reasons.push(t("whyDistrict")+"（網上） +20")}
+  else if(regionOf(vol.district)&&regionOf(vol.district)===regionOf(opp.district)){score+=12;reasons.push(t("whyRegion")+" +12")}
+  const tOverlap=(opp.avail||[]).filter(a=>(vol.avail||[]).includes(a));
+  if(opp.avail&&opp.avail.length){const p=Math.round(25*tOverlap.length/opp.avail.length);score+=p;if(tOverlap.length)reasons.push(t("whyTime")+"："+tOverlap.join("、")+" +"+p)}
+  else{score+=12;reasons.push(t("whyTime")+" +12")}
+  return {score:Math.min(100,score),reasons};
+}
+function applySettings(){
+  document.documentElement.lang=settings.lang==="en"?"en":settings.lang;
+  document.body.classList.toggle("big",settings.font==="big");
+  document.body.classList.toggle("xbig",settings.font==="xbig");
+  document.body.classList.toggle("contrast",!!settings.contrast);
+  document.body.classList.toggle("reduce-motion",!!settings.reduceMotion);
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.getElementById("langSel").value=settings.lang;
+  document.getElementById("modeBtn").textContent=(settings.mode==="simple"?t("simple"):t("advanced"))+" ⇄";
+  document.getElementById("roleBadge").textContent=t("role")+"："+t(settings.role);
+}
+const NAVS=[["home","home",0],["match","match",0],["volunteers","volunteers",1],["checkin","checkin",0],["hours","hours",0],["reports","reports",1],["settings","settings",1]];
+function renderNav(){
+  const nav=document.getElementById("nav");
+  nav.innerHTML=NAVS.filter(n=>settings.mode==="advanced"||!n[2]||n[0]==="settings").map(n=>`<button data-view="${n[0]}" aria-current="${view===n[0]?"page":"false"}">${esc(t(n[1]))}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+}
+function checksHtml(name,options,selected){return `<div class="checks" role="group" aria-label="${esc(name)}">${options.map(o=>`<label><input type="checkbox" name="${name}" value="${esc(o)}" ${(selected||[]).includes(o)?"checked":""}>${esc(o)}</label>`).join("")}</div>`}
+function getChecks(form,name){return [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value)}
+function oppCard(o,extra){
+  const n=oppSignups(o.id).length,full=n>=o.slots;
+  return `<article class="card"><h3>${esc(o.title)} ${o.demo?`<span class="badge demo">${esc(t("demo"))}</span>`:""}</h3>
+  <p class="sub">${esc(o.org)}・${esc(o.district)}・${esc(o.date)} ${esc(o.start)}–${esc(o.end)}</p>
+  <p>${(o.skills||[]).map(s=>`<span class="badge">${esc(s)}</span>`).join("")}${(o.avail||[]).map(s=>`<span class="badge">${esc(s)}</span>`).join("")}</p>
+  <p>${esc(o.desc||"")}</p><p class="small">${esc(t("slots"))} ${o.slots}・${esc(t("signed"))} ${n}${full?"・"+esc(t("full")):""}</p>${extra||""}
+  <div class="row"><button class="btn" data-signup="${o.id}" ${full?"disabled":""}>${esc(t("signup"))}</button>
+  ${isStaff()?`<button class="btn secondary" data-editopp="${o.id}">${esc(t("edit"))}</button>`:""}
+  ${isAdmin()?`<button class="btn warn" data-delopp="${o.id}">${esc(t("delete"))}</button>`:""}</div></article>`;
+}
+function bindOppButtons(root){
+  root.querySelectorAll("[data-signup]").forEach(b=>b.onclick=()=>signupDialog(b.dataset.signup));
+  root.querySelectorAll("[data-editopp]").forEach(b=>b.onclick=()=>oppDialog(state.opps.find(o=>o.id===b.dataset.editopp)));
+  root.querySelectorAll("[data-delopp]").forEach(b=>b.onclick=()=>{if(confirm(t("confirmDel"))){state.opps=state.opps.filter(o=>o.id!==b.dataset.delopp);state.signups=state.signups.filter(s=>s.oppId!==b.dataset.delopp);persist();render()}});
+}
+function showDialog(html){const d=document.getElementById("dlg");document.getElementById("dlgBody").innerHTML=html;if(!d.open)d.showModal();return d}
+function closeDialog(){document.getElementById("dlg").close()}
+function signupDialog(oppId){
+  const o=state.opps.find(x=>x.id===oppId);
+  showDialog(`<h2>${esc(t("signup"))}：${esc(o.title)}</h2>
+  ${state.vols.length?`<label for="suVol">${esc(t("chooseVol"))}</label><select id="suVol">${state.vols.map(v=>`<option value="${v.id}">${esc(v.name)}（${esc(v.district)}）</option>`).join("")}</select>
+  <div class="row" style="margin-top:18px"><button class="btn" id="suOk">${esc(t("signup"))}</button><button class="btn secondary" id="suCancel">${esc(t("cancel"))}</button></div>`
+  :`<p>${esc(t("needVol"))}</p>`}
+  <hr><h3>${esc(t("quickReg"))}</h3><form id="quickForm">
+  <label>${esc(t("name"))}<input name="name" required type="text" autocomplete="name"></label>
+  <label>${esc(t("phone"))}<input name="phone" type="tel" autocomplete="tel"></label>
+  <label>${esc(t("district"))}<select name="district">${DISTRICTS.map(d=>`<option>${d}</option>`).join("")}</select></label>
+  <label>${esc(t("skills"))}</label>${checksHtml("qskills",SKILLS,[])}
+  <label>${esc(t("avail"))}</label>${checksHtml("qavail",AVAIL,[])}
+  <div class="row" style="margin-top:18px"><button class="btn" type="submit">${esc(t("save"))}＋${esc(t("signup"))}</button><button class="btn secondary" type="button" id="qCancel">${esc(t("cancel"))}</button></div></form>`);
+  const cancel=()=>closeDialog();
+  const c1=document.getElementById("suCancel");if(c1)c1.onclick=cancel;
+  document.getElementById("qCancel").onclick=cancel;
+  const ok=document.getElementById("suOk");
+  if(ok)ok.onclick=()=>{const vid=document.getElementById("suVol").value;doSignup(oppId,vid)};
+  document.getElementById("quickForm").onsubmit=e=>{e.preventDefault();const f=e.target;const v={id:uid(),name:f.name.value.trim(),phone:f.phone.value.trim(),email:"",district:f.district.value,skills:getChecks(f,"qskills"),avail:getChecks(f,"qavail")};state.vols.push(v);persist();doSignup(oppId,v.id)};
+}
+function doSignup(oppId,volId){
+  if(state.signups.some(s=>s.oppId===oppId&&s.volId===volId)){alert(t("signed"));closeDialog();return}
+  state.signups.push({id:uid(),oppId,volId,status:"confirmed"});persist();closeDialog();alert(t("saved"));render();
+}
+function oppDialog(o){
+  const isNew=!o;o=o||{title:"",org:"",district:"沙田",skills:[],avail:[],date:new Date().toISOString().slice(0,10),start:"10:00",end:"12:00",slots:10,category:"",desc:""};
+  showDialog(`<h2>${esc(t("postOpp"))}</h2><p class="sub small">${esc(t("privacyNote"))}</p><form id="oppForm">
+  <label>${esc(t("title"))}<input name="title" required value="${esc(o.title)}"></label>
+  <label>${esc(t("org"))}<input name="org" required value="${esc(o.org)}"></label>
+  <label>${esc(t("district"))}<select name="district">${DISTRICTS.map(d=>`<option ${d===o.district?"selected":""}>${d}</option>`).join("")}</select></label>
+  <label>${esc(t("category"))}<input name="category" value="${esc(o.category||"")}"></label>
+  <label>${esc(t("date"))}<input name="date" type="date" required value="${esc(o.date)}"></label>
+  <div class="row"><div style="flex:1"><label>${esc(t("start"))}<input name="start" type="time" required value="${esc(o.start)}"></label></div>
+  <div style="flex:1"><label>${esc(t("end"))}<input name="end" type="time" required value="${esc(o.end)}"></label></div>
+  <div style="flex:1"><label>${esc(t("slots"))}<input name="slots" type="number" min="1" max="999" required value="${o.slots}"></label></div></div>
+  <label>${esc(t("skills"))}</label>${checksHtml("oskills",SKILLS,o.skills)}
+  <label>${esc(t("avail"))}</label>${checksHtml("oavail",AVAIL,o.avail)}
+  <label>${esc(t("desc"))}<textarea name="desc">${esc(o.desc||"")}</textarea></label>
+  <div class="row" style="margin-top:18px"><button class="btn" type="submit">${esc(t("save"))}</button><button class="btn secondary" type="button" id="oCancel">${esc(t("cancel"))}</button></div></form>`);
+  document.getElementById("oCancel").onclick=closeDialog;
+  document.getElementById("oppForm").onsubmit=e=>{e.preventDefault();const f=e.target;const data={title:f.title.value.trim(),org:f.org.value.trim(),district:f.district.value,category:f.category.value.trim(),date:f.date.value,start:f.start.value,end:f.end.value,slots:Math.max(1,Number(f.slots.value)||1),skills:getChecks(f,"oskills"),avail:getChecks(f,"oavail"),desc:f.desc.value.trim()};
+    if(isNew)state.opps.unshift({id:uid(),...data});else Object.assign(o,data);
+    persist();closeDialog();render()};
+}
+function volDialog(v){
+  const isNew=!v;v=v||{name:"",phone:"",email:"",district:"沙田",skills:[],avail:[]};
+  showDialog(`<h2>${esc(t("addVol"))}</h2><form id="volForm">
+  <label>${esc(t("name"))}<input name="name" required value="${esc(v.name)}"></label>
+  <label>${esc(t("phone"))}<input name="phone" type="tel" value="${esc(v.phone||"")}"></label>
+  <label>${esc(t("email"))}<input name="email" type="email" value="${esc(v.email||"")}"></label>
+  <label>${esc(t("district"))}<select name="district">${DISTRICTS.map(d=>`<option ${d===v.district?"selected":""}>${d}</option>`).join("")}</select></label>
+  <label>${esc(t("skills"))}</label>${checksHtml("vskills",SKILLS,v.skills)}
+  <label>${esc(t("avail"))}</label>${checksHtml("vavail",AVAIL,v.avail)}
+  <div class="row" style="margin-top:18px"><button class="btn" type="submit">${esc(t("save"))}</button><button class="btn secondary" type="button" id="vCancel">${esc(t("cancel"))}</button></div></form>`);
+  document.getElementById("vCancel").onclick=closeDialog;
+  document.getElementById("volForm").onsubmit=e=>{e.preventDefault();const f=e.target;const data={name:f.name.value.trim(),phone:f.phone.value.trim(),email:f.email.value.trim(),district:f.district.value,skills:getChecks(f,"vskills"),avail:getChecks(f,"vavail")};
+    if(isNew)state.vols.push({id:uid(),...data});else Object.assign(v,data);
+    persist();closeDialog();render()};
+}
+function viewHome(el){
+  const list=state.opps.filter(o=>(!filterDistrict||o.district===filterDistrict)&&(!filterQ||(o.title+o.org+(o.skills||[]).join(" ")).toLowerCase().includes(filterQ.toLowerCase())));
+  el.innerHTML=`<section class="card"><h2>${esc(t("welcome"))}</h2><p class="sub">${esc(t("welcomeSub"))}</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    <div class="card"><div class="score">${state.opps.length}</div>${esc(t("statOpps"))}</div>
+    <div class="card"><div class="score">${state.vols.length}</div>${esc(t("statVols"))}</div>
+    <div class="card"><div class="score">${state.signups.length}</div>${esc(t("statSignups"))}</div>
+    <div class="card"><div class="score">${totalHours()}</div>${esc(t("statHours"))}</div></div>
+  <label for="q">${esc(t("search"))}</label><input id="q" type="text" value="${esc(filterQ)}" placeholder="${esc(t("search"))}">
+  <label for="fd">${esc(t("district"))}</label><select id="fd"><option value="">${esc(t("allDistricts"))}</option>${DISTRICTS.map(d=>`<option ${d===filterDistrict?"selected":""}>${d}</option>`).join("")}</select>
+  ${isStaff()?`<p style="margin-top:18px"><button class="btn" id="postBtn">${esc(t("postOpp"))}</button></p>`:`<p class="notice small">${esc(t("roleNote"))}</p>`}
+  </section><div class="grid">${list.map(o=>oppCard(o)).join("")||`<p>${esc(t("empty"))}</p>`}</div>`;
+  document.getElementById("q").oninput=e=>{filterQ=e.target.value;const pos=e.target.selectionStart;viewHome(el);const q=document.getElementById("q");q.focus();q.setSelectionRange(pos,pos)};
+  document.getElementById("fd").onchange=e=>{filterDistrict=e.target.value;render()};
+  const pb=document.getElementById("postBtn");if(pb)pb.onclick=()=>oppDialog(null);
+  bindOppButtons(el);
+}
+function viewMatch(el){
+  if(!matchVolId&&state.vols.length)matchVolId=state.vols[0].id;
+  const vol=state.vols.find(v=>v.id===matchVolId);
+  let cards=`<p>${esc(t("needVol"))}</p>`;
+  if(vol){
+    const ranked=state.opps.map(o=>({o,m:matchScore(vol,o)})).sort((a,b)=>b.m.score-a.m.score);
+    cards=ranked.length?`<div class="grid">${ranked.map(({o,m})=>oppCard(o,`<p><span class="score">${m.score}</span> ${esc(t("score"))}</p><p class="small">${m.reasons.map(esc).join("<br>")}</p>`)).join("")}</div>`:`<p>${esc(t("noMatch"))}</p>`;
+  }
+  el.innerHTML=`<section class="card"><h2>${esc(t("matchTitle"))}</h2><p class="sub">${esc(t("matchSub"))}</p>
+  <label for="mv">${esc(t("matchFor"))}</label><select id="mv">${state.vols.map(v=>`<option value="${v.id}" ${v.id===matchVolId?"selected":""}>${esc(v.name)}（${esc(v.district)}）</option>`).join("")}</select></section>${cards}`;
+  const sel=document.getElementById("mv");if(sel)sel.onchange=e=>{matchVolId=e.target.value;render()};
+  bindOppButtons(el);
+}
+function viewVolunteers(el){
+  el.innerHTML=`<section class="card"><h2>${esc(t("volTitle"))}</h2><p class="notice small">${esc(t("privacyNote"))}</p>
+  ${isStaff()?`<button class="btn" id="addVolBtn">${esc(t("addVol"))}</button>`:""}
+  <div style="overflow-x:auto"><table><thead><tr><th>${esc(t("name"))}</th><th>${esc(t("district"))}</th><th>${esc(t("skills"))}</th><th>${esc(t("avail"))}</th><th>${esc(t("totalHours"))}</th><th></th></tr></thead>
+  <tbody>${state.vols.map(v=>`<tr><td>${esc(v.name)} ${v.demo?`<span class="badge demo">${esc(t("demo"))}</span>`:""}<br><span class="small sub">${esc(v.phone||"")} ${esc(v.email||"")}</span></td><td>${esc(v.district)}</td><td>${(v.skills||[]).map(esc).join("、")}</td><td>${(v.avail||[]).map(esc).join("、")}</td><td>${volHours(v.id)}</td>
+  <td><div class="row">${isStaff()?`<button class="btn secondary" data-editvol="${v.id}">${esc(t("edit"))}</button>`:""}${isAdmin()?`<button class="btn warn" data-delvol="${v.id}">${esc(t("delete"))}</button>`:""}</div></td></tr>`).join("")}</tbody></table></div></section>`;
+  const b=document.getElementById("addVolBtn");if(b)b.onclick=()=>volDialog(null);
+  el.querySelectorAll("[data-editvol]").forEach(x=>x.onclick=()=>volDialog(state.vols.find(v=>v.id===x.dataset.editvol)));
+  el.querySelectorAll("[data-delvol]").forEach(x=>x.onclick=()=>{if(confirm(t("confirmDel"))){state.vols=state.vols.filter(v=>v.id!==x.dataset.delvol);persist();render()}});
+}
+function oppHours(o){const [sh,sm]=o.start.split(":").map(Number),[eh,em]=o.end.split(":").map(Number);let h=(eh*60+em-sh*60-sm)/60;if(h<0)h+=24;return Math.round(h*10)/10}
+function viewCheckin(el){
+  if(!checkinOppId&&state.opps.length)checkinOppId=state.opps[0].id;
+  const o=state.opps.find(x=>x.id===checkinOppId);
+  let body=`<p>${esc(t("empty"))}</p>`;
+  if(o){
+    const rows=oppSignups(o.id).map(s=>{const v=state.vols.find(x=>x.id===s.volId);if(!v)return"";const att=state.attendance.find(a=>a.oppId===o.id&&a.volId===v.id);
+      return `<tr><td>${esc(v.name)}</td><td>${att?`<span class="ok">✓ ${esc(t("present"))}（${att.hours}h）</span>`:`<span class="sub">${esc(t("absent"))}</span>`}</td>
+      <td>${isStaff()?(att?`<button class="btn secondary" data-undo="${v.id}">${esc(t("undo"))}</button>`:`<button class="btn" data-present="${v.id}">${esc(t("markPresent"))}</button>`):""}</td></tr>`}).join("");
+    body=`<p class="sub">${esc(o.org)}・${esc(o.date)} ${esc(o.start)}–${esc(o.end)}（${oppHours(o)}h）</p>
+    <div style="overflow-x:auto"><table><tbody>${rows||`<tr><td>${esc(t("empty"))}</td></tr>`}</tbody></table></div>`;
+  }
+  el.innerHTML=`<section class="card"><h2>${esc(t("checkinTitle"))}</h2><p class="sub">${esc(t("checkinSub"))}</p>
+  <label for="co">${esc(t("title"))}</label><select id="co">${state.opps.map(x=>`<option value="${x.id}" ${x.id===checkinOppId?"selected":""}>${esc(x.date)} ${esc(x.title)}</option>`).join("")}</select>${body}</section>`;
+  const sel=document.getElementById("co");if(sel)sel.onchange=e=>{checkinOppId=e.target.value;render()};
+  el.querySelectorAll("[data-present]").forEach(b=>b.onclick=()=>{state.attendance.push({id:uid(),oppId:o.id,volId:b.dataset.present,hours:oppHours(o),at:new Date().toISOString()});persist();render()});
+  el.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>{state.attendance=state.attendance.filter(a=>!(a.oppId===o.id&&a.volId===b.dataset.undo));persist();render()});
+}
+function certCode(v){let h=0;const s=v.id+v.name+volHours(v.id);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "VMH-"+h.toString(36).toUpperCase().padStart(6,"0")}
+function viewHours(el){
+  if(!certVolId&&state.vols.length)certVolId=state.vols[0].id;
+  const v=state.vols.find(x=>x.id===certVolId);
+  const logs=v?[...state.attendance.filter(a=>a.volId===v.id).map(a=>{const o=state.opps.find(x=>x.id===a.oppId);return{date:o?o.date:"",label:o?o.title:"",hours:a.hours}}),...state.hours.filter(x=>x.volId===v.id).map(x=>({date:x.date,label:x.note||"",hours:x.hours}))].sort((a,b)=>a.date.localeCompare(b.date)):[];
+  el.innerHTML=`<section class="card no-print"><h2>${esc(t("hoursTitle"))}</h2>
+  <label for="cv">${esc(t("chooseVol"))}</label><select id="cv">${state.vols.map(x=>`<option value="${x.id}" ${x.id===certVolId?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+  ${v?`<p><span class="score">${volHours(v.id)}</span> ${esc(t("totalHours"))}</p>
+  <div style="overflow-x:auto"><table><thead><tr><th>${esc(t("date"))}</th><th>${esc(t("title"))}</th><th>h</th></tr></thead><tbody>${logs.map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(l.label)}</td><td>${l.hours}</td></tr>`).join("")||`<tr><td colspan="3">${esc(t("empty"))}</td></tr>`}</tbody></table></div>
+  <div class="row" style="margin-top:18px">${isStaff()?`<button class="btn secondary" id="addHoursBtn">${esc(t("addHours"))}</button>`:""}<button class="btn" id="printBtn">${esc(t("print"))}</button></div>`:`<p>${esc(t("needVol"))}</p>`}
+  </section>
+  ${v?`<section class="cert" aria-label="${esc(t("certTitle"))}"><p>🤝</p><h2>${esc(t("certTitle"))}</h2><p>${esc(t("certBody"))}</p>
+  <p class="name">${esc(v.name)}</p><p class="score">${volHours(v.id)} 小時 / hours</p>
+  <p>${esc(t("date"))}：${new Date().toISOString().slice(0,10)}　・　${certCode(v)}</p>
+  <p style="margin-top:36px">機構代表簽署：＿＿＿＿＿＿＿＿</p><p class="small">${esc(t("certNote"))}</p></section>`:""}`;
+  const sel=document.getElementById("cv");if(sel)sel.onchange=e=>{certVolId=e.target.value;render()};
+  const pb=document.getElementById("printBtn");if(pb)pb.onclick=()=>window.print();
+  const ab=document.getElementById("addHoursBtn");
+  if(ab)ab.onclick=()=>{showDialog(`<h2>${esc(t("addHours"))}</h2><form id="hForm">
+    <label>${esc(t("date"))}<input name="date" type="date" required value="${new Date().toISOString().slice(0,10)}"></label>
+    <label>${esc(t("totalHours"))}<input name="hours" type="number" step="0.5" min="0.5" max="24" required value="2"></label>
+    <label>${esc(t("desc"))}<input name="note" type="text"></label>
+    <div class="row" style="margin-top:18px"><button class="btn" type="submit">${esc(t("save"))}</button><button class="btn secondary" type="button" id="hCancel">${esc(t("cancel"))}</button></div></form>`);
+    document.getElementById("hCancel").onclick=closeDialog;
+    document.getElementById("hForm").onsubmit=e=>{e.preventDefault();const f=e.target;state.hours.push({id:uid(),volId:v.id,date:f.date.value,hours:Number(f.hours.value),note:f.note.value.trim()});persist();closeDialog();render()}};
+}
+function csvEscape(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function toCsv(rows){return "\ufeff"+rows.map(r=>r.map(csvEscape).join(",")).join("\r\n")}
+function viewReports(el){
+  el.innerHTML=`<section class="card"><h2>${esc(t("reportsTitle"))}</h2>
+  <p><span class="score">${state.opps.length}</span> ${esc(t("statOpps"))}・<span class="score">${state.vols.length}</span> ${esc(t("statVols"))}・<span class="score">${state.signups.length}</span> ${esc(t("statSignups"))}・<span class="score">${totalHours()}</span> ${esc(t("statHours"))}</p>
+  <p class="notice small">${esc(t("privacyNote"))}</p>
+  <div class="row">
+    <button class="btn" id="csvOpps">${esc(t("home"))} CSV</button>
+    <button class="btn" id="csvVols">${esc(t("volunteers"))} CSV</button>
+    <button class="btn" id="csvSign">${esc(t("statSignups"))} CSV</button>
+    <button class="btn" id="csvHours">${esc(t("hours"))} CSV</button>
+    <button class="btn secondary" id="printReport">${esc(t("print"))}</button>
+  </div>
+  <h3 style="margin-top:28px">備份 / Backup</h3>
+  <div class="row"><button class="btn secondary" id="expBtn">${esc(t("exportJson"))}</button>
+  <label class="btn secondary" style="cursor:pointer">${esc(t("importJson"))}<input id="impFile" type="file" accept="application/json" hidden></label></div>
+  <div style="overflow-x:auto;margin-top:22px"><table><thead><tr><th>${esc(t("name"))}</th><th>${esc(t("district"))}</th><th>${esc(t("statSignups"))}</th><th>${esc(t("totalHours"))}</th></tr></thead>
+  <tbody>${state.vols.map(v=>`<tr><td>${esc(v.name)}</td><td>${esc(v.district)}</td><td>${state.signups.filter(s=>s.volId===v.id).length}</td><td>${volHours(v.id)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  document.getElementById("csvOpps").onclick=()=>download("opportunities.csv",toCsv([["title","org","district","date","start","end","slots","signed","skills"],...state.opps.map(o=>[o.title,o.org,o.district,o.date,o.start,o.end,o.slots,oppSignups(o.id).length,(o.skills||[]).join(";")])]),"text/csv;charset=utf-8");
+  document.getElementById("csvVols").onclick=()=>download("volunteers.csv",toCsv([["name","phone","email","district","skills","availability","hours"],...state.vols.map(v=>[v.name,v.phone,v.email,v.district,(v.skills||[]).join(";"),(v.avail||[]).join(";"),volHours(v.id)])]),"text/csv;charset=utf-8");
+  document.getElementById("csvSign").onclick=()=>download("signups.csv",toCsv([["role","organisation","date","volunteer","status"],...state.signups.map(s=>{const o=state.opps.find(x=>x.id===s.oppId)||{},v=state.vols.find(x=>x.id===s.volId)||{};return[o.title,o.org,o.date,v.name,s.status]})]),"text/csv;charset=utf-8");
+  document.getElementById("csvHours").onclick=()=>download("hours.csv",toCsv([["volunteer","district","total_hours"],...state.vols.map(v=>[v.name,v.district,volHours(v.id)])]),"text/csv;charset=utf-8");
+  document.getElementById("printReport").onclick=()=>window.print();
+  document.getElementById("expBtn").onclick=()=>download("volunteer-match-backup.json",JSON.stringify({app:"VolunteerMatchHub",version:VERSION,exportedAt:new Date().toISOString(),state,settings:{lang:settings.lang,mode:settings.mode,church:settings.church}},null,2),"application/json");
+  document.getElementById("impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const data=JSON.parse(txt);if(!data.state||!Array.isArray(data.state.opps))throw new Error("bad");state=data.state;persist();alert(t("saved"));render()}catch(err){alert("Import failed: "+err.message)}})};
+}
+async function sha256(s){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+function localSuggestion(){
+  const unfilled=state.opps.map(o=>({o,left:o.slots-oppSignups(o.id).length})).filter(x=>x.left>0).sort((a,b)=>b.left-a.left);
+  const skillCount={};state.opps.forEach(o=>(o.skills||[]).forEach(s=>skillCount[s]=(skillCount[s]||0)+1));
+  const topSkill=Object.entries(skillCount).sort((a,b)=>b[1]-a[1])[0];
+  return [unfilled.length?`最多空缺：${unfilled[0].o.title}（仲欠 ${unfilled[0].left} 人）`:"全部崗位已滿。",
+    topSkill?`最需要技能：${topSkill[0]}（${topSkill[1]} 個崗位）`:"",
+    `義工 ${state.vols.length} 位、報名 ${state.signups.length} 次、累計 ${totalHours()} 小時。`].filter(Boolean).join("\n");
+}
+function anonymisedSummary(){
+  return {opportunities:state.opps.length,volunteers:state.vols.length,signups:state.signups.length,totalHours:totalHours(),
+    byDistrict:Object.fromEntries(DISTRICTS.map(d=>[d,state.opps.filter(o=>o.district===d).length]).filter(x=>x[1])),
+    unfilled:state.opps.map(o=>({category:o.category||"",district:o.district,placesLeft:o.slots-oppSignups(o.id).length}))};
+}
+function viewSettings(el){
+  const pinSet=!!localStorage.getItem(LS.pin);
+  el.innerHTML=`<section class="card"><h2>${esc(t("settingsTitle"))}</h2><p class="notice small">${esc(t("roleNote"))}</p>
+  <label for="roleSel">${esc(t("role"))}</label><select id="roleSel">${["volunteer","coordinator","admin"].map(r=>`<option value="${r}" ${settings.role===r?"selected":""}>${esc(t(r))}</option>`).join("")}</select>
+  <h3 style="margin-top:26px">${esc(t("access"))}</h3>
+  <label for="fontSel">${esc(t("fontSize"))}</label><select id="fontSel"><option value="normal" ${settings.font==="normal"?"selected":""}>${esc(t("normal"))}</option><option value="big" ${settings.font==="big"?"selected":""}>${esc(t("big"))}</option><option value="xbig" ${settings.font==="xbig"?"selected":""}>${esc(t("xbig"))}</option></select>
+  <div class="checks" style="margin-top:14px">
+    <label><input type="checkbox" id="contrastChk" ${settings.contrast?"checked":""}>${esc(t("contrast"))}</label>
+    <label><input type="checkbox" id="motionChk" ${settings.reduceMotion?"checked":""}>${esc(t("reduceMotion"))}</label>
+  </div>
+  <div class="row"><button class="btn secondary" id="updateBtn">${esc(t("checkUpdate"))}</button><span id="updateMsg" aria-live="polite"></span></div>
+  </section>
+  <section class="card"><h2>${esc(t("pinTitle"))}</h2><p class="sub">${esc(t("pinSub"))}</p>
+  <div class="row"><input id="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="PIN" style="max-width:220px">
+  <button class="btn" id="setPinBtn">${esc(t("setPin"))}</button>${pinSet?`<button class="btn warn" id="removePinBtn">${esc(t("removePin"))}</button>`:""}</div></section>
+  <section class="card"><h2>${esc(t("aiTitle"))}</h2><p class="sub">${esc(t("aiSub"))}</p>
+  <h3>${esc(t("localSuggest"))}</h3><p style="white-space:pre-line" id="localSug">${esc(localSuggestion())}</p>
+  <div id="agentList">${agents.map((a,i)=>agentHtml(a,i)).join("")}</div>
+  ${agents.length<5?`<button class="btn secondary" id="addAgentBtn">＋ Agent（${agents.length}/5）</button>`:""}
+  </section>`;
+  document.getElementById("roleSel").onchange=async e=>{
+    const target=e.target.value;const pinHash=localStorage.getItem(LS.pin);
+    if(target!=="volunteer"&&pinHash){
+      const pin=prompt(t("enterPin"));if(!pin||await sha256("vmh:"+pin)!==pinHash){alert(t("wrongPin"));e.target.value=settings.role;return}
+    }
+    settings.role=target;save(LS.settings,settings);applySettings();render();
+  };
+  document.getElementById("fontSel").onchange=e=>{settings.font=e.target.value;save(LS.settings,settings);applySettings()};
+  document.getElementById("contrastChk").onchange=e=>{settings.contrast=e.target.checked;save(LS.settings,settings);applySettings()};
+  document.getElementById("motionChk").onchange=e=>{settings.reduceMotion=e.target.checked;save(LS.settings,settings);applySettings()};
+  document.getElementById("updateBtn").onclick=async()=>{const ok=await checkUpdate(true);document.getElementById("updateMsg").textContent=ok?"":t("upToDate")};
+  document.getElementById("setPinBtn").onclick=async()=>{const pin=document.getElementById("pinInput").value.trim();if(pin.length<4){alert("PIN ≥ 4");return}localStorage.setItem(LS.pin,await sha256("vmh:"+pin));alert(t("saved"));render()};
+  const rp=document.getElementById("removePinBtn");if(rp)rp.onclick=()=>{localStorage.removeItem(LS.pin);render()};
+  const add=document.getElementById("addAgentBtn");
+  if(add)add.onclick=()=>{agents.push({provider:"ollama",endpoint:PROVIDERS[0].endpoint,model:"",key:""});save(LS.agents,agents);render()};
+  bindAgents(el);
+}
+function agentHtml(a,i){
+  const p=PROVIDERS.find(x=>x.id===a.provider)||PROVIDERS[0];
+  return `<div class="card" style="background:var(--muted)"><h3>Agent ${i+1} — ${esc(p.name)}</h3><p class="small sub">${esc(p.note)}</p>
+  <label>${esc(t("provider"))}<select data-agent="${i}" data-field="provider">${PROVIDERS.map(x=>`<option value="${x.id}" ${x.id===a.provider?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <label>${esc(t("endpoint"))}<input data-agent="${i}" data-field="endpoint" type="url" value="${esc(a.endpoint||"")}"></label>
+  <label>${esc(t("model"))}<input data-agent="${i}" data-field="model" type="text" value="${esc(a.model||"")}" placeholder="llama3.1 / gpt-4o-mini …"></label>
+  <label>${esc(t("apiKey"))}<input data-agent="${i}" data-field="key" type="password" autocomplete="off" value="${esc(a.key||"")}"></label>
+  <div class="row" style="margin-top:14px"><button class="btn secondary" data-testagent="${i}">${esc(t("testConn"))}</button>
+  <button class="btn" data-askagent="${i}">${esc(t("previewSend"))}</button>
+  <button class="btn warn" data-delagent="${i}">${esc(t("delete"))}</button></div>
+  <p class="small" id="agentMsg${i}" aria-live="polite"></p></div>`;
+}
+function bindAgents(el){
+  el.querySelectorAll("[data-agent]").forEach(inp=>inp.onchange=()=>{const i=Number(inp.dataset.agent),f=inp.dataset.field;agents[i][f]=inp.value;
+    if(f==="provider"){const p=PROVIDERS.find(x=>x.id===inp.value);if(p&&p.endpoint)agents[i].endpoint=p.endpoint}
+    save(LS.agents,agents);if(f==="provider")render()});
+  el.querySelectorAll("[data-delagent]").forEach(b=>b.onclick=()=>{agents.splice(Number(b.dataset.delagent),1);save(LS.agents,agents);render()});
+  el.querySelectorAll("[data-testagent]").forEach(b=>b.onclick=()=>askAgent(Number(b.dataset.testagent),true));
+  el.querySelectorAll("[data-askagent]").forEach(b=>b.onclick=()=>askAgent(Number(b.dataset.askagent),false));
+}
+async function askAgent(i,isTest){
+  const a=agents[i],msg=document.getElementById("agentMsg"+i);
+  const payload={model:a.model||"default",messages:[{role:"user",content:isTest?"Reply with OK only.":"你係義工統籌顧問。根據以下匿名彙總（冇個人資料），俾 3 個具體建議，用繁體中文：\n"+JSON.stringify(anonymisedSummary())}],stream:false};
+  if(!isTest){
+    const preview=JSON.stringify(payload,null,2);
+    if(!confirm(t("previewSend")+"\n\n"+preview.slice(0,1200)))return;
+  }
+  if(!a.endpoint){msg.textContent="Endpoint 未填";return}
+  msg.textContent="…";
+  try{
+    const res=await fetch(a.endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(a.key?{Authorization:"Bearer "+a.key}:{})},body:JSON.stringify(payload)});
+    const data=await res.json().catch(()=>({}));
+    const text=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:JSON.stringify(data).slice(0,600);
+    msg.textContent=(res.ok?"✓ ":"HTTP "+res.status+" ")+text;
+  }catch(e){msg.textContent="連線失敗（可能未開本地模型、endpoint 錯、或瀏覽器 CORS 限制）：" + e.message+"。本機建議照常可用。"}
+}
+function semverGt(a,b){const pa=a.split(".").map(Number),pb=b.split(".").map(Number);for(let i=0;i<3;i++){if(pa[i]>pb[i])return true;if(pa[i]<pb[i])return false}return false}
+async function checkUpdate(manual){
+  try{
+    const res=await fetch("version.json",{cache:"no-store"});if(!res.ok)return false;
+    const data=await res.json();
+    if(data.version&&semverGt(data.version,VERSION)&&localStorage.getItem(LS.dismiss)!==data.version){
+      document.getElementById("updateBanner").innerHTML=`<div class="banner no-print" role="status"><strong>${esc(t("updateAvail"))}：v${esc(data.version)}</strong>
+      <div class="row" style="margin-top:12px"><button class="btn" id="updNow">${esc(t("updateNow"))}</button><button class="btn secondary" id="updLater">${esc(t("updateLater"))}</button></div></div>`;
+      document.getElementById("updNow").onclick=()=>location.reload();
+      document.getElementById("updLater").onclick=()=>{localStorage.setItem(LS.dismiss,data.version);document.getElementById("updateBanner").innerHTML=""};
+      return true;
+    }
+  }catch(e){/* offline: stay quiet */}
+  return false;
+}
+function render(){
+  applySettings();renderNav();
+  const el=document.getElementById("view");
+  ({home:viewHome,match:viewMatch,volunteers:viewVolunteers,checkin:viewCheckin,hours:viewHours,reports:viewReports,settings:viewSettings}[view]||viewHome)(el);
+}
+document.getElementById("langSel").onchange=e=>{settings.lang=e.target.value;save(LS.settings,settings);render()};
+document.getElementById("modeBtn").onclick=()=>{settings.mode=settings.mode==="simple"?"advanced":"simple";save(LS.settings,settings);if(settings.mode==="simple"&&["volunteers","reports"].includes(view))view="home";render()};
+document.getElementById("readBtn").onclick=()=>{
+  if(!("speechSynthesis"in window)){alert("此瀏覽器不支援朗讀");return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(document.getElementById("view").innerText.slice(0,1200));
+  u.lang=settings.lang==="en"?"en-US":settings.lang==="zh-Hans"?"zh-CN":"zh-HK";speechSynthesis.speak(u);
+};
+render();checkUpdate(false);
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
