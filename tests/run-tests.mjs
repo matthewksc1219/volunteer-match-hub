@@ -2,8 +2,8 @@ import {readFileSync,existsSync} from "node:fs";
 const root=new URL("..",import.meta.url).pathname;
 let pass=0,fail=0;const ok=(name,cond)=>{if(cond){pass++;console.log("✓",name)}else{fail++;console.error("✗",name)}};
 const html=readFileSync(root+"index.html","utf8");
-ok("version 1.0.1",readFileSync(root+"VERSION","utf8").trim()==="1.0.1");
-ok("version.json matches",JSON.parse(readFileSync(root+"version.json","utf8")).version==="1.0.1");
+ok("version 1.0.1",readFileSync(root+"VERSION","utf8").trim()==="1.1.0");
+ok("version.json matches",JSON.parse(readFileSync(root+"version.json","utf8")).version==="1.1.0");
 ok("manifest valid",!!JSON.parse(readFileSync(root+"manifest.webmanifest","utf8")).name);
 ok("service worker exists",existsSync(root+"sw.js"));
 ok("icon svg exists",existsSync(root+"icon.svg"));
@@ -23,4 +23,9 @@ ok("match weights",html.includes("50*overlap")&&html.includes("score+=25"));
 // no external resources (zero dependency)
 ok("no external script/link",!/src="https?:/.test(html)&&!/href="https?:/.test(html));
 ok("ad-free edition: no ad slot / paid toggle",!/adSlot|renderAd|paidNoAd|adClosed|ca-pub-/.test(html));
+for(const [name,needle] of [["waitlist","oppWaitlist"],["promote","data-promote"],["cancel signup","data-cancelsign"],["reminder copy","reminderText"],["annual summary","annualSummary"],["copy only no send","copyText"]])
+  ok("feature: "+name,html.includes(needle));
+ok("waitlist not counted as confirmed",html.includes('s.status!=="waitlist"'));
+ok("reminder has no phone",!/reminderText[\s\S]{0,300}phone/.test(html));
+ok("annual has no phone",!/annualText[\s\S]{0,300}phone/.test(html));
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

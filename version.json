@@ -1,5 +1,11 @@
 {
   "name": "VolunteerMatchHub",
-  "version": "1.0.1",
-  "released": "2026-12-19"
+  "version": "1.1.0",
+  "released": "2026-12-27",
+  "url": "https://github.com/matthewksc1219/volunteer-match-hub",
+  "notes": {
+    "zh-Hant": "v1.1.0：候補名單同遞補、複製活動提醒訊息、年度成效摘要（本機生成、唔包姓名電話）。",
+    "zh-Hans": "v1.1.0：候补名单和递补、复制活动提醒讯息、年度成效摘要（本机生成、不含姓名电话）。",
+    "en": "v1.1.0: Waitlist with promotion, copyable activity reminders, and an annual impact summary generated on-device with no names or phone numbers."
+  }
 }
